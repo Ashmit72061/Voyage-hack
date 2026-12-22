@@ -30,6 +30,10 @@ The launcher prepares dependencies, starts the API, recovery worker and frontend
 
 The first launch works with a built-in nine-person sample. If you have the synthetic workbook, place `TBO_Master_HR_Dummy_Data.xlsx` in the project root or Downloads before launch. The launcher imports it if there is no local roster yet. The workbook, database, session keys and model weights are excluded from Git.
 
+### Hosted demo
+
+The `deploy/render` branch is intended for a free Render web service. Its Docker image serves the frontend and API together, uses the nine-person synthetic sample and runs without local AI models. With the default SQLite storage, demo data and sessions are lost when the free service sleeps, restarts or redeploys. The free service can take time to wake up after inactivity. The demo persona picker is not production authentication; do not use real employee data.
+
 **Reset:** HR → Settings → HR controls → Reset demo → Reset demo. Signing out discards the sandbox. Use a separate browser profile for an independent demo.
 
 ## Product tour

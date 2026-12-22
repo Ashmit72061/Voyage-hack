@@ -33,6 +33,7 @@ app.add_middleware(
     session_cookie="vnora_demo",
     same_site="strict",
     max_age=7200,
+    https_only=os.getenv("SESSION_HTTPS_ONLY", "").lower() == "true",
 )
 
 

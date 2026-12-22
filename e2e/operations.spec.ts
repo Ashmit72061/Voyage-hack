@@ -1,0 +1,76 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const click = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
+const capture = async (page: Page, name: string) => {
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: `${process.env.QA_DIR || 'docs/qa'}/${name}.png`, animations: 'disabled' })
+}
+
+test('workflow handoffs, ticket updates and document corrections persist across desks', async ({ page }) => {
+  await page.goto('/demo')
+  await page.getByText('HR operations').click()
+  await page.getByText('View workflows').click()
+  await expect(page.locator('.work-card')).toHaveCount(14)
+  await click(page, 'Open only')
+  await page.locator('summary').filter({ hasText: 'Equipment' }).click()
+  await capture(page, 'workflows')
+  await page.getByRole('link', { name: /Open support desk/ }).click()
+  await click(page, 'Check allocation status')
+  await expect(page.locator('.queue-facts')).toContainText('A17')
+  await click(page, 'Create sign-in ticket')
+  await click(page, 'Confirm ticket')
+  await click(page, 'Review update')
+  await expect(page.getByRole('dialog')).toContainText('IT-42')
+  await click(page, 'Confirm update')
+  await expect(page.locator('.queue-facts')).toContainText('VPN')
+  await page.reload()
+  await expect(page.locator('.queue-history')).toContainText('Added VPN context')
+  await expect(page.locator('.queue-history')).toContainText('IT-42')
+  await capture(page, 'support')
+  await page.getByRole('link', { name: 'Documents', exact: true }).click()
+  await expect(page.getByRole('heading', {name: 'Document verification'})).toBeVisible()
+  await page.getByLabel('Search cases').fill('59753')
+  await expect(page.locator('.queue-detail-head')).toContainText('59753')
+  await expect(page.locator('.queue-work')).toContainText('Work location missing')
+  await capture(page, 'documents')
+  await click(page, 'Retry validation')
+  await expect(page.locator('.queue-detail-head')).toContainText('Verified')
+  await click(page, 'Request correction')
+  await expect(page.locator('.queue-history')).toContainText('Correction requested for site')
+  await page.getByText('View case history').click()
+  await expect(page.locator('.timeline')).toContainText('Correction requested for site')
+  await page.goto('/workflows?id=59729')
+  await page.locator('summary').filter({ hasText: 'Email and directory' }).click()
+  await click(page, 'Switch to IT support')
+  await expect(page.locator('.content')).toContainText('IT-42')
+  await page.goto('/models')
+  await expect(page.locator('.content')).toContainText('Access denied')
+})
+
+test('model lab reports available tiers and assistant routing without changing the case', async ({
+  page,
+}) => {
+  const init = await page.request.post('/api/demo', { data: { role: 'hr' } })
+  const before = await init.json()
+  await page.goto('/models')
+  if (!before.models.includes('small')) {
+    await expect(page.getByText(/To install both models/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Compare models' })).toBeDisabled()
+  } else {
+    await click(page, 'Buddy')
+    await click(page, before.models.length === 2 ? 'Compare models' : 'Run small model')
+    await expect(page.locator('.model-output')).toHaveCount(before.models.length, { timeout: 30000 })
+    await capture(page, 'models')
+  }
+  await click(page, 'Try in Ask VNORA')
+  await page.getByLabel('Message VNORA').fill('Actually, the portal keeps kicking me out.')
+  await click(page, 'Send message')
+  if (before.models.includes('small')) {
+    await expect(page.locator('.chat-thread')).toContainText('Qwen3-0.6B', { timeout: 20000 })
+    if (before.models.includes('large')) await expect(page.locator('.chat-thread')).toContainText('Qwen3-4B')
+    await expect(page.locator('.reply')).toContainText('No action taken')
+    await capture(page, 'routed')
+  } else await expect(page.locator('.chat-thread')).toContainText('Local inference unavailable')
+  const after = await (await page.request.get('/api/state')).json()
+  expect(after.people).toEqual(before.people)
+})

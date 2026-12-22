@@ -1,0 +1,104 @@
+.workflow-board,
+.model-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.workflow-board > section {
+  gap: 12px;
+}
+.step-progress {
+  display: flex;
+  gap: 5px;
+}
+.step-progress i {
+  height: 7px;
+  border-radius: 4px;
+  flex: 1;
+  background: #e8e6f0;
+}
+.step-progress .done {
+  background: var(--violet);
+}
+.step-progress .blocked {
+  background: #ef7a84;
+}
+select.run-select,
+select.model-mode {
+  width: auto;
+  max-width: 100%;
+}
+select.model-mode {
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.work-card summary {
+  list-style: none;
+  display: grid;
+  gap: 15px;
+  padding: 17px;
+}
+.work-card summary:hover,
+.work-card[open] summary {
+  color: var(--violet);
+}
+.work-card summary::-webkit-details-marker {
+  display: none;
+}
+.work-card summary svg {
+  color: var(--muted);
+}
+.work-card summary .checked {
+  color: var(--good);
+}
+.work-card[open] summary .line > svg:last-child {
+  transform: rotate(180deg);
+}
+.work-card > .stack {
+  border-top: 1px solid var(--line);
+  padding: 16px;
+  gap: 12px;
+}
+.work-card p,
+.model-lab p {
+  font-size: 14px;
+}
+.model-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.model-output {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+  padding: 15px;
+  gap: 14px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+.model-output strong {
+  display: block;
+  margin-top: 3px;
+}
+.model-lab textarea {
+  font-size: 16px;
+  resize: vertical;
+}
+.model-lab code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .workflow-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .workflow-board,
+  .model-grid {
+    grid-template-columns: 100%;
+  }
+  .model-lab .panel {
+    padding: 16px;
+  }
+  .model-lab .btn {
+    padding: 9px 11px;
+  }
+}

@@ -12,7 +12,7 @@ VNORA follows one onboarding case across HR, IT, site administration, the new hi
 
 ## Run locally
 
-Install **Node.js 24+ with npm** and either **uv** or **Python 3.13** (with the `py` launcher on Windows).
+Install **Node.js 24+ with npm** and either **uv** (recommended; it provisions Python 3.13 automatically) or **Python 3.10–3.13** (with the `py` launcher on Windows).
 
 ```sh
 git clone https://github.com/Ashmit72061/Voyage-hack.git

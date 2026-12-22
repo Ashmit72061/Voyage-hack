@@ -11,6 +11,12 @@ const vite = 'node_modules/vite/bin/vite.js'
 const children = new Set()
 let stopping = false
 
+const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number)
+if (nodeMajor < 20 || (nodeMajor === 20 && nodeMinor < 19) || (nodeMajor === 22 && nodeMinor < 12)) {
+  console.error('VNORA requires Node.js 20.19+, 22.12+ or 24+. Install the current LTS release and retry.')
+  process.exit(1)
+}
+
 function run(command, ...args) {
   const result = spawnSync(command, args, { stdio: 'inherit' })
   if (result.error) throw result.error
@@ -32,8 +38,21 @@ function prepare() {
   if (!existsSync(python)) {
     console.log('Creating the local Python environment…')
     if (uv) run('uv', 'venv', '--python', '3.13', '.venv')
-    else if (windows) run('py', '-3.13', '-m', 'venv', '.venv')
-    else run('python3.13', '-m', 'venv', '.venv')
+    else {
+      const candidates = windows
+        ? [['py', '-3.13'], ['py', '-3.12'], ['py', '-3.11'], ['py', '-3.10'], ['python']]
+        : [['python3.13'], ['python3.12'], ['python3.11'], ['python3.10'], ['python3']]
+      const probe = 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'
+      const interpreter = candidates.find(([command, ...args]) => {
+        const result = spawnSync(command, [...args, '-c', probe], { stdio: 'ignore' })
+        return !result.error && result.status === 0
+      })
+      if (!interpreter)
+        throw new Error(
+          'Python 3.10+ or uv is required. Install uv from https://docs.astral.sh/uv/ and run again.',
+        )
+      run(interpreter[0], ...interpreter.slice(1), '-m', 'venv', '.venv')
+    }
   }
   if (uv) run('uv', 'pip', 'install', '--python', python, '-r', 'requirements.txt')
   else run(python, '-m', 'pip', 'install', '--disable-pip-version-check', '-r', 'requirements.txt')

@@ -34,6 +34,8 @@ The first launch works with a built-in nine-person sample. If you have the synth
 
 The `deploy/render` branch is intended for a free Render web service. Its Docker image serves the frontend and API together, uses the nine-person synthetic sample and runs without local AI models. With the default SQLite storage, demo data and sessions are lost when the free service sleeps, restarts or redeploys. The free service can take time to wake up after inactivity. The demo persona picker is not production authentication; do not use real employee data.
 
+To update the hosted demo, merge the desired changes into `deploy/render` and push that branch. The linked Render service is configured to deploy on each push; commits to `main` alone do not deploy.
+
 **Reset:** HR → Settings → HR controls → Reset demo → Reset demo. Signing out discards the sandbox. Use a separate browser profile for an independent demo.
 
 ## Product tour
